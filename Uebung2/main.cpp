@@ -435,7 +435,7 @@ void displayExercise5()
 }
 
 
-CMat4f getTransform(CVec4f ViewOrigin, CVec4f ViewDir,CVec4f ViewUp) 
+CMat4f getTransform(CVec4f ViewOrigin, CVec4f ViewDir, CVec4f ViewUp) 
 {
 	CVec4f z = -ViewDir;
 	z.normalize();
@@ -452,6 +452,13 @@ CMat4f getTransform(CVec4f ViewOrigin, CVec4f ViewDir,CVec4f ViewUp)
 	transform.setCol(ViewOrigin, 3);
 
 	return transform;
+}
+
+CVec4f projectZallg(CMat4f matTransf, float fFocus, CVec4f pWorld)
+{
+	CMat4f invMatTransf = affineInverse(matTransf);
+	CVec4f pView = invMatTransf * pWorld;
+	return projectZ(fFocus, pView);
 }
 
 // The main

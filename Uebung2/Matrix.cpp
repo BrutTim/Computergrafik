@@ -43,3 +43,17 @@ CMat4d affineInverse(const CMat4d& M)
 	return T;
 }
 
+CMat4f affineInverse(const CMat4f& M)
+{
+	CMat4f T = M;
+	CVec4f P = M.getCol(3);	// step 0: copy P from M
+	CVec4f b(0.0);
+	b[3] = 1.0;
+
+	T.setCol(b, 3);			// step ⇒¹: remove P from M		-> the upper left 3x3 block of M is R
+	T.transpose();			// step ⇒²: transpose M			-> the upper left 3x3 block of M is Rᵗ 
+	T.setCol(-(T * P), 3);	// step ⇒³: insert -Rᵗ·P into M	-> M⁻¹ with a negative entry M(3,3)
+	T(3, 3) = 1.0;			// step ⇒⁴: correct M(3,3) to 1	-> M⁻¹
+
+	return T;
+}
