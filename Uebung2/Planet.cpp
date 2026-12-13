@@ -38,14 +38,14 @@ void Planet::draw() const
 			glVertex2i(cx - y, cy + x);
 			glVertex2i(cx + y, cy - x);
 			glVertex2i(cx - y, cy - x);
-			x++;
-
-			if (d > 0) {
-				y--;
-				d = d + 4 * (x - y) + 10;
+			if (d < 0) {
+    			d += 4 * x + 6;
 			} else {
-				d = d + 4 * x + 6;
+				d += 4 * (x - y) + 10;
+				--y;
 			}
+
+			++x;
 		}
 
 		glEnd();

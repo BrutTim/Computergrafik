@@ -143,6 +143,31 @@ CVec2f rotateAroundPoint(const CVec2f& point, const CVec2f& center, float angle)
 	return center + rotateAroundOrigin(point - center, angle);
 }
 
+CVec4f projectZ (float fFocus, CVec4f pView)
+{
+	if (fFocus - pView[2] < 0.0001f) {
+		throw std::invalid_argument("Punkt liegt auf der Augenebene");
+		CVec4f value;
+		value[0] = 0.0f;
+		value[1] = 0.0f;
+		value[2] = 0.0f;
+		value[3] = 1.0f;
+		return value;
+	}
+
+	CVec4f pProj;
+	float newX = fFocus * pView[0] /(fFocus - pView[2]);
+	float newY = fFocus * pView[1] / (fFocus - pView[2]);
+	
+	pProj[0] = newX;
+	pProj[1] = newY;
+	pProj[2] = 0.0f;
+	pProj[3] = 1.0f;
+
+	return pProj;
+}
+
+
 // display callback function for EXERCISE 3
 void displayExercise3(void)
 {
