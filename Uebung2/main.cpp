@@ -11,7 +11,10 @@
 
 #include "Vector.h"
 #include "Matrix.h"
-#include <cstdlib> // std::abs
+#include <cstdlib> 
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
 
 #include <iostream>
 
@@ -83,6 +86,15 @@ CVec3f quader3[8] = {
     CVec3f( 50, 180,  -80), // 6
     CVec3f(-50, 180,  -80)  // 7
 };
+
+float fFocus = 300.0f;
+
+CVec4f ViewOrigin(CVec3f(0.0f, 0.0f, 0.0f), 1.0f);
+CVec4f ViewDir   (CVec3f(0.0f, 0.0f, -1.0f), 0.0f);
+CVec4f ViewUp    (CVec3f(0.0f, 1.0f, 0.0f), 0.0f);
+
+CMat4f getTransform(CVec4f ViewOrigin, CVec4f ViewDir, CVec4f ViewUp);
+CVec4f projectZallg(CMat4f matTransf, float fFocus, CVec4f pWorld);
 //
 /////////////////////////////////////////////////////////////
 
@@ -304,24 +316,8 @@ void displayExercise4(void)
 	glutSwapBuffers(); // swap front and back buffer
 }
 
-void keyboard (unsigned char key, int x, int y) 
-{
-	switch (key) {
-		case 'q':
-		case 'Q':
-			exit (0); // quit program
-			break;
-		case '1':
-			glutDisplayFunc (displayExercise3);
-			break;
-		case '2':
-			glutDisplayFunc (displayExercise4);
-			break;
-		default:
-			// do nothing ...
-			break;
-	};
-}
+
+
 
 CVec4f projectZ (float fFocus, CVec4f pView)
 {
@@ -402,6 +398,7 @@ void drawProjectedZ(CVec3f Points[8])
 void drawQuader (CVec3f cuboid[8], float fFocus, Color c)
 {	
 	CVec3f projectedPoints[8];
+	CMat4f matTransf = getTransform(ViewOrigin, ViewDir, ViewUp);
 	for (int i = 0; i < 8; ++i) {
 		CVec4f point;
 		point[0] = cuboid[i][0];
@@ -409,7 +406,7 @@ void drawQuader (CVec3f cuboid[8], float fFocus, Color c)
 		point[2] = cuboid[i][2];
 		point[3] = 1.0f;
 
-		CVec4f projectedPoint = projectZ(fFocus, point);
+		CVec4f projectedPoint = projectZallg(matTransf, fFocus, point);
 
 		projectedPoints[i][0] = projectedPoint[0];
         projectedPoints[i][1] = projectedPoint[1];
@@ -424,7 +421,6 @@ void displayExercise5()
 {
     glClear(GL_COLOR_BUFFER_BIT);
 
-    float fFocus = 300.0f;
 
     drawQuader(quader1, fFocus, Color(1.0f, 0.0f, 0.0f));
     drawQuader(quader2, fFocus, Color(0.0f, 1.0f, 0.0f));
@@ -460,6 +456,111 @@ CVec4f projectZallg(CMat4f matTransf, float fFocus, CVec4f pWorld)
 	CVec4f pView = invMatTransf * pWorld;
 	return projectZ(fFocus, pView);
 }
+
+void keyboard (unsigned char key, int x, int y) 
+{
+	const float angleStep = 0.05f;
+    const float moveStep = 10.0f;
+
+    auto rotate = [](const CVec4f& v, CVec4f axis, float angle)
+    {
+        axis[3] = 0.0f;
+        axis.normalize();
+
+        float cosine = std::cos(angle);
+        float sine = std::sin(angle);
+
+        CVec4f result =
+            v * cosine
+            + axis.crossH(v) * sine
+            + axis * (axis.dot(v) * (1.0f - cosine));
+
+        result[3] = v[3];
+        return result;
+    };
+
+	auto rotateWorld = [&](const CVec4f& axis, float angle)
+    {
+        ViewOrigin = rotate(ViewOrigin, axis, angle);
+        ViewDir = rotate(ViewDir, axis, angle);
+        ViewUp = rotate(ViewUp, axis, angle);
+    };
+
+    auto rotateLocal = [&](const CVec4f& axis, float angle)
+    {
+        ViewDir = rotate(ViewDir, axis, angle);
+        ViewUp = rotate(ViewUp, axis, angle);
+    };
+
+	switch (key) {
+        case 'q':
+        case 'Q':
+            std::exit(0);
+        case '1':
+            glutDisplayFunc(displayExercise3);
+            break;
+        case '2':
+            glutDisplayFunc(displayExercise4);
+            break;
+        case '3':
+            glutDisplayFunc(displayExercise5);
+            break;
+        case 'F':
+            fFocus += 10.0f;
+            break;
+        case 'f':
+            fFocus = std::max(10.0f, fFocus - 10.0f);
+            break;
+        case 'X':
+        case 'x':
+            rotateWorld(CVec4f(1.0f, 0.0f, 0.0f),
+                        key == 'X' ? angleStep : -angleStep);
+            break;
+        case 'Y':
+        case 'y':
+            rotateWorld(CVec4f(0.0f, 1.0f, 0.0f),
+                        key == 'Y' ? angleStep : -angleStep);
+            break;
+        case 'Z':
+        case 'z':
+            rotateWorld(CVec4f(0.0f, 0.0f, 1.0f),
+                        key == 'Z' ? angleStep : -angleStep);
+            break;
+        case 'A':
+        case 'a':
+            rotateLocal(ViewDir,
+                        key == 'A' ? angleStep : -angleStep);
+            break;
+        case 'B':
+        case 'b':
+            rotateLocal(ViewUp,
+                        key == 'B' ? angleStep : -angleStep);
+            break;
+        case 'C':
+        case 'c': {
+            CVec4f viewLeft = ViewUp.crossH(-ViewDir);
+            rotateLocal(viewLeft,
+                        key == 'C' ? angleStep : -angleStep);
+            break;
+        }
+        case 'U': ViewOrigin[0] += moveStep; break;
+        case 'u': ViewOrigin[0] -= moveStep; break;
+        case 'V': ViewOrigin[1] += moveStep; break;
+        case 'v': ViewOrigin[1] -= moveStep; break;
+        case 'W': ViewOrigin[2] += moveStep; break;
+        case 'w': ViewOrigin[2] -= moveStep; break;
+        case 'R':
+            ViewOrigin = CVec4f(CVec3f(0.0f, 0.0f, 0.0f), 1.0f);
+            ViewDir = CVec4f(CVec3f(0.0f, 0.0f, -1.0f), 0.0f);
+            ViewUp = CVec4f(CVec3f(0.0f, 1.0f, 0.0f), 0.0f);
+            break;
+
+        default:
+            return;
+    }
+
+    glutPostRedisplay();
+};
 
 // The main
 // Please do not change.
