@@ -399,6 +399,41 @@ void drawProjectedZ(CVec3f Points[8])
     }
 }
 
+void drawQuader (CVec3f cuboid[8], float fFocus, Color c)
+{	
+	CVec3f projectedPoints[8];
+	for (int i = 0; i < 8; ++i) {
+		CVec4f point;
+		point[0] = cuboid[i][0];
+		point[1] = cuboid[i][1];
+		point[2] = cuboid[i][2];
+		point[3] = 1.0f;
+
+		CVec4f projectedPoint = projectZ(fFocus, point);
+
+		projectedPoints[i][0] = projectedPoint[0];
+        projectedPoints[i][1] = projectedPoint[1];
+        projectedPoints[i][2] = 1.0f;
+	}
+
+	glColor3f(c.r, c.g, c.b);
+	drawProjectedZ(projectedPoints);
+}
+
+void displayExercise5()
+{
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    float fFocus = 300.0f;
+
+    drawQuader(quader1, fFocus, Color(1.0f, 0.0f, 0.0f));
+    drawQuader(quader2, fFocus, Color(0.0f, 1.0f, 0.0f));
+    drawQuader(quader3, fFocus, Color(0.0f, 0.0f, 1.0f));
+
+    glFlush();
+    glutSwapBuffers();
+}
+
 // The main
 // Please do not change.
 int main (int argc, char **argv) 
@@ -413,7 +448,7 @@ int main (int argc, char **argv)
 
 	glutTimerFunc(10, timer, 0);
 	glutReshapeFunc (reshape);			// is triggered on window size changes
-	glutDisplayFunc (displayExercise4);	// is triggered to redraw the viewport/display
+	glutDisplayFunc (displayExercise5);	// is triggered to redraw the viewport/display
 	glutKeyboardFunc(keyboard);			// is triggered on keyboard events
 
 	// start main loop
