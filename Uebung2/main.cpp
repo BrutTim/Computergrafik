@@ -50,6 +50,39 @@ float g_iPosIncr;		// ... position increment (used in display1)
 
 CVec2i g_vecPos;		// same as above but in vector form ...
 CVec2i g_vecPosIncr;	// (used in display2)
+
+CVec3f quader1[8] = {
+    CVec3f(-100, -50, -100), // 0
+    CVec3f(   0, -50, -100), // 1
+    CVec3f(   0,  50, -100), // 2
+    CVec3f(-100,  50, -100), // 3
+    CVec3f(-100, -50,    0), // 4
+    CVec3f(   0, -50,    0), // 5
+    CVec3f(   0,  50,    0), // 6
+    CVec3f(-100,  50,    0)  // 7
+};
+
+CVec3f quader2[8] = {
+    CVec3f( 50, -50, -150), // 0
+    CVec3f(150, -50, -150), // 1
+    CVec3f(150,  50, -150), // 2
+    CVec3f( 50,  50, -150), // 3
+    CVec3f( 50, -50,  -50), // 4
+    CVec3f(150, -50,  -50), // 5
+    CVec3f(150,  50,  -50), // 6
+    CVec3f( 50,  50,  -50)  // 7
+};
+
+CVec3f quader3[8] = {
+    CVec3f(-50, 100, -200), // 0
+    CVec3f( 50, 100, -200), // 1
+    CVec3f( 50, 180, -200), // 2
+    CVec3f(-50, 180, -200), // 3
+    CVec3f(-50, 100,  -80), // 4
+    CVec3f( 50, 100,  -80), // 5
+    CVec3f( 50, 180,  -80), // 6
+    CVec3f(-50, 180,  -80)  // 7
+};
 //
 /////////////////////////////////////////////////////////////
 
