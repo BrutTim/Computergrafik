@@ -434,6 +434,26 @@ void displayExercise5()
     glutSwapBuffers();
 }
 
+
+CMat4f getTransform(CVec4f ViewOrigin, CVec4f ViewDir,CVec4f ViewUp) 
+{
+	CVec4f z = -ViewDir;
+	z.normalize();
+
+	CVec4f x = ViewUp.crossH(z);
+	x.normalize();
+
+	CVec4f y = z.crossH(x);
+
+	CMat4f transform = CMat4f::Identity();
+	transform.setCol(x, 0);
+	transform.setCol(y, 1);
+	transform.setCol(z, 2);
+	transform.setCol(ViewOrigin, 3);
+
+	return transform;
+}
+
 // The main
 // Please do not change.
 int main (int argc, char **argv) 
