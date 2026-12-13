@@ -11,6 +11,7 @@
 
 #include "Vector.h"
 #include "Matrix.h"
+#include <cstdlib> // std::abs
 
 #include <iostream>
 
@@ -143,29 +144,7 @@ CVec2f rotateAroundPoint(const CVec2f& point, const CVec2f& center, float angle)
 	return center + rotateAroundOrigin(point - center, angle);
 }
 
-CVec4f projectZ (float fFocus, CVec4f pView)
-{
-	if (fFocus - pView[2] < 0.0001f) {
-		throw std::invalid_argument("Punkt liegt auf der Augenebene");
-		CVec4f value;
-		value[0] = 0.0f;
-		value[1] = 0.0f;
-		value[2] = 0.0f;
-		value[3] = 1.0f;
-		return value;
-	}
 
-	CVec4f pProj;
-	float newX = fFocus * pView[0] /(fFocus - pView[2]);
-	float newY = fFocus * pView[1] / (fFocus - pView[2]);
-	
-	pProj[0] = newX;
-	pProj[1] = newY;
-	pProj[2] = 0.0f;
-	pProj[3] = 1.0f;
-
-	return pProj;
-}
 
 
 // display callback function for EXERCISE 3
@@ -309,6 +288,82 @@ void keyboard (unsigned char key, int x, int y)
 			// do nothing ...
 			break;
 	};
+}
+
+CVec4f projectZ (float fFocus, CVec4f pView)
+{
+	if (std::abs(fFocus - pView[2]) < 0.0001f) {
+		throw std::invalid_argument("Punkt liegt auf der Augenebene");
+	}
+
+	CVec4f pProj;
+	float newX = fFocus * pView[0] /(fFocus - pView[2]);
+	float newY = fFocus * pView[1] / (fFocus - pView[2]);
+	
+	pProj[0] = newX;
+	pProj[1] = newY;
+	pProj[2] = 0.0f;
+	pProj[3] = 1.0f;
+
+	return pProj;
+}
+
+
+
+void drawLine(int x0, int y0, int x1, int y1)
+{
+    int dx = std::abs(x1 - x0);
+    int dy = -std::abs(y1 - y0);
+
+    int stepX = (x0 < x1) ? 1 : -1;
+    int stepY = (y0 < y1) ? 1 : -1;
+
+    int error = dx + dy;
+
+    glBegin(GL_POINTS);
+
+    while (true) {
+        glVertex2i(x0, y0);
+
+        if (x0 == x1 && y0 == y1) {
+            break;
+        }
+
+        int twiceError = 2 * error;
+
+        if (twiceError >= dy) {
+            error += dy;
+            x0 += stepX;
+        }
+
+        if (twiceError <= dx) {
+            error += dx;
+            y0 += stepY;
+        }
+    }
+
+    glEnd();
+}
+
+void drawProjectedZ(CVec3f Points[8])
+{
+    const int edges[12][2] = {
+        {0, 1}, {1, 2}, {2, 3}, {3, 0},
+        {4, 5}, {5, 6}, {6, 7}, {7, 4},
+        {0, 4}, {1, 5}, {2, 6}, {3, 7}
+    };
+
+    for (int i = 0; i < 12; ++i) {
+        int a = edges[i][0];
+        int b = edges[i][1];
+
+        drawLine(
+            static_cast<int>(std::lround(Points[a][0])),
+            static_cast<int>(std::lround(Points[a][1])),
+            static_cast<int>(std::lround(Points[b][0])),
+            static_cast<int>(std::lround(Points[b][1]))
+        );
+    }
 }
 
 // The main
